@@ -40,3 +40,11 @@ order_id,order_date,supplier,item,quantity,unit_price,status,expected_delivery,a
 Use YYYY-MM-DD dates. Delivery dates can be blank. Supply nonnegative decimal quantities and INR prices without separators. Value includes all statuses and rounds each line to paise. Delivered, closed and cancelled (or canceled) are excluded from open orders. All other statuses are open. Overdue means open past the expected date in India. Only delivered orders with both delivery dates contribute to the on-time percentage. Receipt on the due date counts as on time. Missing dates are flagged for review.
 
 Use the attention checkbox to isolate open, late and incomplete deliveries. Download exports visible orders with spreadsheet formula prefixes escaped. Historical screenshots and planning documents describe the original prototype.
+
+## Monthly planning
+
+Select **Austin public orders → Monthly planning** for a one-month estimate of total award value in USD. This view queries citywide monthly aggregates independently of the 500-order list. Refresh history clears the hourly cache. For company or uploaded INR orders, provide complete history including at least 12 closed months after the first export month. All statuses count. The small demo deliberately shows no forecast.
+
+The estimate covers the entire current month, excluding partial current-month data. Up to 24 consecutive closed months are used. Gaps block calculation. Each month after the first three is estimated twice using only preceding totals. The previous month and trailing three-month average compete on mean absolute error (MAE), with ties going to the previous month. RMSE highlights large misses. Download the comparison to inspect individual errors.
+
+Results describe order commitments, not cash paid. Backtest errors are for method selection, not independent validation. Large orders, corrections and delayed reporting can materially change estimates. The warning at MAE of 25% of the estimate is a planning heuristic, not a confidence interval.

@@ -23,9 +23,10 @@ with st.sidebar:
     upload = st.file_uploader("Order file", type="csv") if source == UPLOAD else None
     if source != PUBLIC:
         st.download_button("Download sample CSV", sample.read_bytes(), "example.csv")
+    planning_view = st.radio("View", ["Purchase orders", "Monthly planning"]) == "Monthly planning"
     live = source in (PUBLIC, COMPANY)
-    auto = live and st.toggle("Check every minute", value=True)
-    if live and st.button("Refresh now"):
+    auto = live and not planning_view and st.toggle("Check every minute", value=True)
+    if live and not (source == PUBLIC and planning_view) and st.button("Refresh now"):
         st.session_state.pop("last_fetch", None)
     st.caption("Public awards use USD. Company, demo and uploaded orders use INR.")
 
@@ -66,6 +67,79 @@ def load():
     if live:
         st.session_state.last_fetch = (source, checked, result)
     return result
+
+
+from forecast import austin_history, estimate
+from orders import API
+
+
+@st.cache_data(ttl=3600)
+def monthly_awards():
+    return austin_history(API)
+
+
+def planning():
+    st.title("Monthly planning")
+    target = pd.Timestamp.now(tz="America/Chicago" if public else "Asia/Kolkata").date()
+    target = pd.Period(target, freq="M")
+    measure = "award" if public else "order"
+    st.caption(f"All suppliers · {measure.title()} value by month · Excludes the current month and future dates. "
+               "These amounts represent commitments, not payments.")
+    if public:
+        st.caption(f"[Austin goods awards]({SOURCE}) · Full monthly totals independent of the 500-order view · Cached for one hour")
+        if st.button("Refresh history"):
+            monthly_awards.clear()
+        try:
+            values, built = monthly_awards()
+        except (ValueError, OSError, KeyError, AttributeError, TypeError):
+            st.error("Austin history unavailable. Retry or check the source.")
+            return
+        st.caption(f"Source build {built:%d %b %Y} · Late postings can revise recent totals.")
+        if pd.isna(built) or built.to_period("M") < target:
+            st.warning("Waiting for a source build covering the previous month.")
+            return
+    else:
+        if source == SAMPLE:
+            st.info("The demo covers too little history. Select Austin public orders to see a backtest.")
+            return
+        if source == UPLOAD and upload is None:
+            st.info("Upload a complete order history in the sidebar.")
+            return
+        try:
+            df, _, _ = load()
+        except (ValueError, OSError, KeyError, AttributeError, TypeError):
+            st.error("Unable to validate order history.")
+            return
+        values = df.groupby(pd.to_datetime(df.order_date).dt.to_period("M")).amount_cents.sum() / 100
+        st.caption("All statuses included, including cancelled orders. Confirm that each month is fully exported.")
+        values = values.sort_index().iloc[1:]  # first export month may be partial
+        st.caption("The first export month is excluded as potentially incomplete.")
+    try:
+        table, scores, method, prediction = estimate(values, target)
+    except ValueError as exc:
+        st.warning(str(exc))
+        return
+    a, b, c = st.columns(3)
+    a.metric(f"{target.start_time:%b %Y} estimate", f"{symbol}{prediction:,.0f}")
+    b.metric(f"{(target-1).start_time:%b %Y} actual", f"{symbol}{table.Actual.iloc[-1]:,.0f}")
+    c.metric("Mean absolute error", f"{symbol}{scores.loc[method, 'MAE']:,.0f}")
+    st.write(f"**{method}** had the lowest average absolute error across {len(table)-3} historical months.")
+    if scores.loc[method, "MAE"] >= prediction * .25:
+        st.warning("Historical error is at least 25% of this estimate. Review large orders before budgeting.")
+    table.index = table.index.astype(str)
+    table.index.name = "Month"
+    st.line_chart(table[["Actual", method]], color=["#0D9488", "#6366F1"])
+    st.subheader("One-month backtest")
+    st.caption("Each estimate uses only earlier months. MAE measures average absolute error. RMSE gives larger misses more weight. "
+               "Both are in the source currency. These same months were used to choose the method.")
+    st.dataframe(scores.round(2))
+    table.loc[str(target), method] = prediction
+    st.download_button("Download monthly comparison", table.round(2).to_csv().encode(), "monthly_planning.csv")
+
+
+if planning_view:
+    planning()
+    st.stop()
 
 
 @st.fragment(run_every=60 if auto else None)
