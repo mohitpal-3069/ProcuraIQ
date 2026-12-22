@@ -1,6 +1,24 @@
-# ProcuraIQ
+# ProcuraIQ · Procurement analytics
 
-Explore public purchase awards or monitor delivery performance from your own order export.
+Compare public contract values, measure supplier concentration, and monitor fulfillment in a private order export. The app keeps public awards separate from delivery performance.
+
+![Indian contract dashboard](screenshots/india.png)
+
+[Business findings](docs/findings.md) · [PostgreSQL analysis](sql/procurement.sql) · [Indian source extract](data/jnpa_nov2025.csv)
+
+## India and currency
+
+Choose **India · JNPA contracts** for eight contracts published by the [Jawaharlal Nehru Port Authority](https://www.jnport.gov.in/uploads/content_manager/PPD_Department.pdf#page=5). This is a fixed extract of PPD records 38–45 in the November 2025 report. Contract dates and values were transcribed in INR. Vendor prefixes and spacing were normalized. The report URL may be reused by the publisher. These records are a selected set of ongoing or concluded contracts. They cannot establish total procurement, delivery punctuality or a recurring monthly trend.
+
+Select **Austin public orders** and choose USD or INR. [Frankfurter](https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR) supplies the dated reference rate. The dashboard checks the cached quote on refresh with a one-hour cache lifetime. A quote older than five days produces a warning. If retrieval fails, use USD. All converted amounts use the same current reference rate, including past months. They are comparison values, not historical FX accounting. The export retains original USD, quote date and rate. Orders are rounded individually to paise. Monthly planning converts aggregate values.
+
+The financial-year selector uses April through March for all sources. For US awards this is an analytical grouping. Filters affect the order dashboard only. The **Spend & risk** tab calculates the largest supplier share, top-five concentration, mean order value and financial-year totals. Delivery-enabled sources also show on-time percentage, missing dates, average nonnegative delay days, overdue counts and open value. A missing rate means zero eligible observations.
+
+## PostgreSQL and deployment
+
+From a fresh PostgreSQL database run `psql -d your_database -f sql/procurement.sql` in the project directory. This creates a separate procuraiq schema and views for the Indian records and synthetic delivery example. It is an independent analytical cross-check. Streamlit does not require a database server.
+
+Run `docker build -t procuraiq .` then `docker run --rm -p 127.0.0.1:8501:8501 procuraiq` for a local container. No private company feed should be enabled on a public instance. The included CI workflow runs offline tests. Historical prototype screenshots and planning notes predate these changes.
 
 ## Run locally
 
