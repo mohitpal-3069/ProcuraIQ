@@ -72,3 +72,7 @@ Select **Austin public orders → Monthly planning** for a one-month estimate of
 The estimate covers the entire current month, excluding partial current-month data. Up to 24 consecutive closed months are used. Gaps block calculation. Each month after the first three is estimated twice using only preceding totals. The previous month and trailing three-month average compete on mean absolute error (MAE), with ties going to the previous month. RMSE highlights large misses. Download the comparison to inspect individual errors.
 
 Results describe order commitments, not cash paid. Backtest errors are for method selection, not independent validation. Large orders, corrections and delayed reporting can materially change estimates. The warning at MAE of 25% of the estimate is a planning heuristic, not a confidence interval.
+
+## Public hosting
+
+Use public_app.py on the main branch for Streamlit Community Cloud. It opens the JNPA snapshot and offers Austin public orders and the synthetic example. Company feeds and uploads are disabled. No secrets are required. Reserve app.py for private installations.

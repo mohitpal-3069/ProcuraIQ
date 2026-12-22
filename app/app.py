@@ -17,11 +17,17 @@ from finance import PORT, FX, port_records, quote, convert, fiscal, scorecard, m
 INDIA = "India · JNPA contracts"
 st.set_page_config(page_title="ProcuraIQ", page_icon="📦", layout="wide")
 PUBLIC, COMPANY, UPLOAD, SAMPLE = "Austin public orders", "Company feed", "Upload CSV", "Synthetic demo"
-feed = os.getenv("PROCURA_CSV")
+demo_only = globals().get("PUBLIC_DEMO", False)
+feed = None if demo_only else os.getenv("PROCURA_CSV")
 sample = HERE.parent / "data" / "procurement_orders.csv"
 with st.sidebar:
     st.title("ProcuraIQ")
-    source = st.radio("Data source", ([COMPANY] if feed else []) + [PUBLIC, INDIA, UPLOAD, SAMPLE])
+    choices = [INDIA, PUBLIC, SAMPLE] if demo_only else ([COMPANY] if feed else []) + [PUBLIC, INDIA, UPLOAD, SAMPLE]
+    source = st.radio("Data source", choices)
+    if demo_only:
+        st.caption("Public edition · Company feeds and private uploads disabled.")
+        if source not in choices:
+            st.stop()
     upload = st.file_uploader("Order file", type="csv") if source == UPLOAD else None
     if source not in (PUBLIC, INDIA):
         st.download_button("Download sample CSV", sample.read_bytes(), "example.csv")
@@ -65,6 +71,8 @@ def money(amount):
 
 
 def company_bytes():
+    if demo_only:
+        raise ValueError("Company feeds disabled")
     if feed.startswith("https://"):
         token = os.getenv("PROCURA_TOKEN")
         headers = {"Authorization": f"Bearer {token}"} if token else {}
