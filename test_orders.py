@@ -43,18 +43,17 @@ class Orders(unittest.TestCase):
             path = Path(tmp) / "feed.csv"
             path.write_bytes(DATA.read_bytes())
             with patch.dict(os.environ, PROCURA_CSV=str(path)):
-                for script in ["app.py", "app/app.py"]:
-                    path.write_bytes(DATA.read_bytes())
-                    a = AppTest.from_file(script, default_timeout=45).run()
-                    self.assertFalse(a.exception)
-                    self.assertEqual(a.metric[0].value, "20")
-                    path.write_bytes(b"\n".join(DATA.read_bytes().splitlines()[:2]))
-                    a.button[0].click().run()
-                    self.assertFalse(a.exception)
-                    self.assertEqual(a.metric[0].value, "1")
-                    a.checkbox[0].check().run()
-                    self.assertTrue(a.success)
-                    self.assertFalse(a.exception)
+                path.write_bytes(DATA.read_bytes())
+                a = AppTest.from_file("app.py", default_timeout=45).run()
+                self.assertFalse(a.exception)
+                self.assertEqual(a.metric[0].value, "20")
+                path.write_bytes(b"\n".join(DATA.read_bytes().splitlines()[:2]))
+                a.button[0].click().run()
+                self.assertFalse(a.exception)
+                self.assertEqual(a.metric[0].value, "1")
+                a.checkbox[0].check().run()
+                self.assertTrue(a.success)
+                self.assertFalse(a.exception)
 
 
 if __name__ == "__main__":

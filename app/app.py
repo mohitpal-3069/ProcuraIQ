@@ -17,7 +17,7 @@ from finance import PORT, FX, port_records, quote, convert, fiscal, scorecard, m
 INDIA = "India · JNPA contracts"
 st.set_page_config(page_title="ProcuraIQ", page_icon="📦", layout="wide")
 PUBLIC, COMPANY, UPLOAD, SAMPLE = "Austin public orders", "Company feed", "Upload CSV", "Synthetic demo"
-demo_only = globals().get("PUBLIC_DEMO", False)
+demo_only = globals().get("PUBLIC_DEMO", True)
 feed = None if demo_only else os.getenv("PROCURA_CSV")
 sample = HERE.parent / "data" / "procurement_orders.csv"
 with st.sidebar:

@@ -1,5 +1,7 @@
 # ProcuraIQ · Procurement analytics
 
+[Open the live public dashboard](https://procuraiq.streamlit.app/) · Public records and synthetic demo only
+
 ## MySQL 8 analytics
 
 From the repository root connect to a trusted local MySQL 8 server with `mysql --local-infile=1 --default-character-set=utf8mb4 -u YOUR_USER -p`. Run `SOURCE run_mysql.sql` at the mysql prompt. The server must allow local imports (check `SHOW VARIABLES LIKE 'local_infile';`). The script creates **procuraiq**. Use a fresh schema name for a second import. It does not drop existing data. Stop on any import errors.
@@ -32,7 +34,7 @@ Use Python 3.12 from the repository root in a virtual environment.
 
 ```sh
 python -m pip install -r requirements.txt
-python -m streamlit run app/app.py
+python -m streamlit run app.py
 ```
 
 The root app.py launches the same dashboard. Run `python -m unittest -v` to check calculations, validation, CSV export and file refresh without network access.
@@ -50,7 +52,7 @@ Public and company sources are checked every minute while the dashboard is open 
 
 ```powershell
 $env:PROCURA_CSV = 'C:\Procurement\orders.csv'
-python -m streamlit run app/app.py --server.address 127.0.0.1
+python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
 Replace the example path with your export. Use an access-controlled host for private data. This app has no login and every visitor can view and download the configured feed. Keep data and credentials outside Git.
@@ -75,4 +77,4 @@ Results describe order commitments, not cash paid. Backtest errors are for metho
 
 ## Public hosting
 
-Use public_app.py on the main branch for Streamlit Community Cloud. It opens the JNPA snapshot and offers Austin public orders and the synthetic example. Company feeds and uploads are disabled. No secrets are required. Reserve app.py for private installations.
+Use app/app.py or public_app.py on the main branch for Streamlit Community Cloud. It opens the JNPA snapshot and offers Austin public orders and the synthetic example. Company feeds and uploads are disabled. No secrets are required. Reserve app.py for private installations.

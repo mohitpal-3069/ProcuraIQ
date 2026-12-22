@@ -8,7 +8,12 @@ class PublicEdition(unittest.TestCase):
     @patch.dict(os.environ, PROCURA_CSV="https://example.invalid/private")
     @patch("requests.get", side_effect=AssertionError("Unexpected network call"))
     def test_isolation(self, request):
-        app = AppTest.from_file("public_app.py", default_timeout=40).run()
+        for script in ["public_app.py", "app/app.py"]:
+            with self.subTest(script=script):
+                self.check_public(script,request)
+
+    def check_public(self,script,request):
+        app = AppTest.from_file(script, default_timeout=40).run()
         self.assertFalse(app.exception)
         self.assertEqual(app.metric[0].value, "8")
         self.assertNotIn("Company feed", app.radio[0].options)
