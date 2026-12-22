@@ -1,102 +1,42 @@
-# ProcuraIQ — Procurement Intelligence Dashboard
+# ProcuraIQ
 
-A Streamlit-based procurement analytics MVP that helps teams monitor purchase orders, compare supplier performance, and identify delivery risks through interactive charts, KPIs, and order-level insights.
+Explore public purchase awards or monitor delivery performance from your own order export.
 
-## 🚀 Live Demo
+## Run locally
 
-**[Open ProcuraIQ Dashboard](https://procuraiq.streamlit.app/)**
+Use Python 3.12 from the repository root in a virtual environment.
 
-## 📊 Dashboard Preview
-
-ProcuraIQ provides an overview of procurement performance, including total order value, open orders, late deliveries, supplier comparisons, and order status.
-
-![ProcuraIQ Dashboard](procuraIQ-dashboard.png)
-
-## 📈 Supplier Comparison
-
-Compare suppliers by order count, total order value, delivered orders, and on-time delivery rate.
-
-![ProcuraIQ Supplier Comparison](procuraIQ-suppliers.png)
-
-## 📋 Orders Requiring Attention
-
-Review individual purchase orders, delivery dates, order status, and late or outstanding deliveries to identify orders that may need follow-up.
-
-![ProcuraIQ Orders Requiring Attention](procuraIQ-orders.png)
-
-## 📌 Key Metrics
-
-- **Total Orders:** 20
-- **Total Order Value:** ₹258,175
-- **Open Orders:** 7
-- **Late Deliveries:** 5
-- **On-time Delivery Rate:** 61.5%
-
-*Metrics shown are from the current synthetic demo dataset.*
-
-## ✨ Features
-
-- Filter purchase orders by supplier and order status.
-- Track total order value, order count, and open orders.
-- Compare supplier performance using order value and delivery metrics.
-- Monitor late deliveries and on-time delivery performance.
-- Identify outstanding orders requiring attention.
-- Download filtered purchase order data.
-- Explore how procurement metrics are calculated.
-
-## 🛠️ Tech Stack
-
-- **Language:** Python
-- **Dashboard:** Streamlit
-- **Data Analysis:** Pandas
-- **Visualization:** Interactive charts
-- **Data Source:** Synthetic procurement order dataset
-
-## 💻 Run Locally
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/mohitpal-3069/ProcuraIQ.git
-cd ProcuraIQ
+```sh
+python -m pip install -r requirements.txt
+python -m streamlit run app/app.py
 ```
 
-### 2. Install dependencies
+The root app.py launches the same dashboard. Run `python -m unittest -v` to check calculations, validation, CSV export and file refresh without network access.
 
-```bash
-pip install -r requirements.txt
+## Choose a source
+
+- **Austin public orders** reads the [City of Austin goods procurement dataset](https://data.austintexas.gov/d/3ebq-e9iz) over HTTPS. The city publishes weekly. The dashboard groups lines by order, supplier and award date, sums published item amounts in USD and retrieves the latest 500 orders. Quantity and price can be zero on priced lines. Sample commodity is the alphabetically first description. No fulfillment data is provided. Filters narrow this window and totals apply only to the selection.
+- **Company feed** appears when PROCURA_CSV is set. Use an absolute path to a regularly replaced file or a direct HTTPS URL returning a full CSV snapshot. Optional PROCURA_TOKEN supplies a bearer token for HTTPS. Redirects are disabled. Set environment variables before starting Streamlit. If configured, this is the default source.
+- **Upload CSV** reads a single snapshot in the current session.
+- **Synthetic demo** uses [20 sample orders](data/procurement_orders.csv) worth ₹258,175. Seven are open and five arrived late. Eight of thirteen eligible deliveries arrived on time.
+
+Public and company sources are checked every minute while the dashboard is open with automatic refresh enabled. Refresh now bypasses the session’s 55-second cache. A check confirms retrieval only. Data freshness depends on the publisher. Failed loads display an error. No credentials or company records are included.
+
+## Company setup on Windows
+
+```powershell
+$env:PROCURA_CSV = 'C:\Procurement\orders.csv'
+python -m streamlit run app/app.py --server.address 127.0.0.1
 ```
 
-### 3. Run the dashboard
+Replace the example path with your export. Use an access-controlled host for private data. This app has no login and every visitor can view and download the configured feed. Keep data and credentials outside Git.
 
-```bash
-streamlit run app/app.py
+Provide one row per unique order ID in UTF-8 with these headers.
+
+```csv
+order_id,order_date,supplier,item,quantity,unit_price,status,expected_delivery,actual_delivery
 ```
 
-## 📁 Project Structure
+Use YYYY-MM-DD dates. Delivery dates can be blank. Supply nonnegative decimal quantities and INR prices without separators. Value includes all statuses and rounds each line to paise. Delivered, closed and cancelled (or canceled) are excluded from open orders. All other statuses are open. Overdue means open past the expected date in India. Only delivered orders with both delivery dates contribute to the on-time percentage. Receipt on the due date counts as on time. Missing dates are flagged for review.
 
-```text
-ProcuraIQ/
-├── app/
-│   └── app.py
-├── data/
-├── docs/
-├── procurement_orders.csv
-├── requirements.txt
-├── README.md
-├── procuraIQ-dashboard.png
-├── procuraIQ-suppliers.png
-└── procuraIQ-orders.png
-```
-
-## 🎯 Project Objective
-
-ProcuraIQ demonstrates how procurement data can be transformed into actionable insights using KPI monitoring, supplier performance comparisons, and delivery-risk tracking.
-
-The project is an MVP using synthetic data and is intended to demonstrate procurement analytics and dashboard functionality.
-
----
-
-**Developed by [Mohit Pal](https://github.com/mohitpal-3069)**
-
-**Live Application:** [procuraiq.streamlit.app](https://procuraiq.streamlit.app/) · **Source Code:** [GitHub Repository](https://github.com/mohitpal-3069/ProcuraIQ)
+Use the attention checkbox to isolate open, late and incomplete deliveries. Download exports visible orders with spreadsheet formula prefixes escaped. Historical screenshots and planning documents describe the original prototype.

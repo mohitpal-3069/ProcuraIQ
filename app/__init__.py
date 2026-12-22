@@ -1,0 +1,1 @@
+"""ProcuraIQ dashboard."""
