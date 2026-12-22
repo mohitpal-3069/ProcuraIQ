@@ -1,10 +1,16 @@
 # ProcuraIQ · Procurement analytics
 
+## MySQL 8 analytics
+
+From the repository root connect to a trusted local MySQL 8 server with `mysql --local-infile=1 --default-character-set=utf8mb4 -u YOUR_USER -p`. Run `SOURCE run_mysql.sql` at the mysql prompt. The server must allow local imports (check `SHOW VARIABLES LIKE 'local_infile';`). The script creates **procuraiq**. Use a fresh schema name for a second import. It does not drop existing data. Stop on any import errors.
+
+The MySQL views separate real JNPA awards from synthetic delivery performance. The dashboard can still run independently of the database.
+
 Compare public contract values, measure supplier concentration, and monitor fulfillment in a private order export. The app keeps public awards separate from delivery performance.
 
 ![Indian contract dashboard](screenshots/india.png)
 
-[Business findings](docs/findings.md) · [PostgreSQL analysis](sql/procurement.sql) · [Indian source extract](data/jnpa_nov2025.csv)
+[Business findings](docs/findings.md) · [MySQL analysis](sql/procurement.sql) · [Indian source extract](data/jnpa_nov2025.csv)
 
 ## India and currency
 
@@ -14,9 +20,9 @@ Select **Austin public orders** and choose USD or INR. [Frankfurter](https://api
 
 The financial-year selector uses April through March for all sources. For US awards this is an analytical grouping. Filters affect the order dashboard only. The **Spend & risk** tab calculates the largest supplier share, top-five concentration, mean order value and financial-year totals. Delivery-enabled sources also show on-time percentage, missing dates, average nonnegative delay days, overdue counts and open value. A missing rate means zero eligible observations.
 
-## PostgreSQL and deployment
+## MySQL and deployment
 
-From a fresh PostgreSQL database run `psql -d your_database -f sql/procurement.sql` in the project directory. This creates a separate procuraiq schema and views for the Indian records and synthetic delivery example. It is an independent analytical cross-check. Streamlit does not require a database server.
+
 
 Run `docker build -t procuraiq .` then `docker run --rm -p 127.0.0.1:8501:8501 procuraiq` for a local container. No private company feed should be enabled on a public instance. The included CI workflow runs offline tests. Historical prototype screenshots and planning notes predate these changes.
 

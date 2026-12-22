@@ -1,1 +1,3 @@
 *.sql linguist-language=SQL linguist-detectable=true
+data/jnpa_nov2025.csv text eol=lf
+data/procurement_orders.csv text eol=lf
